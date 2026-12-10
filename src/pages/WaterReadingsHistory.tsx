@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Layout } from "../components/Layout";
 import { waterReadingsAPI, departmentsAPI, receiptsAPI } from "../api/client";
 import { Department, WaterReading } from "../types";
 import { formatDate, formatNumber } from "../utils/dateFormatter";
+import { exportTableToCsv } from "../utils/exportTable";
+import { Download } from "lucide-react";
 import { ReceiptCalculationTable } from "../components/ReceiptCalculationTable";
 import { ReceiptConsumptionTable } from "../components/ReceiptConsumptionTable";
 import {
@@ -42,6 +44,20 @@ export default function WaterReadingsHistory({
     new Set(),
   );
   const [filterExpanded, setFilterExpanded] = useState(false);
+  const tableAreaRef = useRef<HTMLDivElement>(null);
+
+  const handleDownload = () => {
+    const names: Record<string, string> = {
+      table: "lecturas",
+      calculation: "calculo",
+      consumption: "consumo",
+    };
+    const date = new Date().toISOString().split("T")[0];
+    const table = tableAreaRef.current?.querySelector("table") ?? null;
+    if (!exportTableToCsv(table, `${names[viewMode]}_${date}.csv`)) {
+      alert("No hay tabla para descargar");
+    }
+  };
 
   useEffect(() => {
     loadHistory();
@@ -155,7 +171,8 @@ export default function WaterReadingsHistory({
     selectedDepartments.has(h.department.id),
   );
 
-  const chartData = uniqueDates.map((date) => {
+  // Gráfico: de la lectura más vieja a la más nueva
+  const chartData = [...uniqueDates].reverse().map((date) => {
     const dataPoint: Record<string, string | number | null> = { date };
     filteredHistory.forEach((item) => {
       const reading = item.readings.find(
@@ -224,6 +241,19 @@ export default function WaterReadingsHistory({
         </button>
       </div>
 
+      {viewMode !== "chart" && history.length > 0 && (
+        <div className="flex justify-end mb-3">
+          <button
+            onClick={handleDownload}
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-bold px-4 py-2 rounded-lg transition-all shadow-md text-sm"
+          >
+            <Download size={16} />
+            Descargar CSV (Excel)
+          </button>
+        </div>
+      )}
+
+      <div ref={tableAreaRef}>
       {history.length === 0 ? (
         <div className="bg-white rounded-lg shadow p-6 text-center">
           <p className="text-gray-600">No hay datos de lecturas disponibles</p>
@@ -418,6 +448,7 @@ export default function WaterReadingsHistory({
           <ReceiptConsumptionTable receipts={receipts} />
         </div>
       )}
+      </div>
     </div>
   );
 
