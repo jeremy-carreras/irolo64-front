@@ -13,6 +13,9 @@ interface DepartmentsPageProps {
   layout?: boolean;
 }
 
+// Oculto temporalmente; poner en true para volver a mostrar el botón.
+const SHOW_NEW_DEPARTMENT_BUTTON = false;
+
 export function DepartmentsPage({ onLogout, layout = true }: DepartmentsPageProps) {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,13 +120,15 @@ export function DepartmentsPage({ onLogout, layout = true }: DepartmentsPageProp
               </p>
             )}
           </div>
-          <button
-            onClick={() => handleOpenModal()}
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-bold px-6 py-3 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
-          >
-            <Plus size={20} />
-            Nuevo Departamento
-          </button>
+          {SHOW_NEW_DEPARTMENT_BUTTON && (
+            <button
+              onClick={() => handleOpenModal()}
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-bold px-6 py-3 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+            >
+              <Plus size={20} />
+              Nuevo Departamento
+            </button>
+          )}
         </div>
 
         {/* Content */}
